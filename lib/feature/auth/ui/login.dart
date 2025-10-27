@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:gap/gap.dart';
+import 'package:get/get.dart';
+import 'package:nn_hire_main/feature/auth/controller/auth.controller.dart';
+import 'package:nn_hire_main/feature/auth/ui/login.head.dart';
+import 'package:nn_hire_main/feature/auth/ui/router.dart';
+import 'package:nn_hire_main/utils/app_button.dart';
+import 'package:nn_hire_main/utils/app_text.dart';
+import 'package:nn_hire_main/utils/app_text_filed.dart';
+
+class LoginScreen extends StatelessWidget {
+  LoginScreen({super.key});
+  AuthController authController = Get.put(AuthController());
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion(
+      value: SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+      child: SafeArea(
+        top: false,
+        child: Scaffold(
+          backgroundColor: Color(0xFFE8F8FF),
+          body: SingleChildScrollView(
+            child: Container(
+              child: Padding(
+                padding: EdgeInsets.only(top: 116.h, left: 16.w, right: 16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomLoginHeaad(),
+                    Gap(32.h),
+
+                    Container(
+                      height: 40.h,
+                      width: 358,
+                      decoration: BoxDecoration(
+                        color: Color(0xFFECEDF9),
+                        border: Border.all(color: Color(0xFFD9D9D9)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/images/google.png",
+                            height: 20.h,
+                            width: 20.w,
+                          ),
+
+                          AppText(
+                            title: "  Continue with Google",
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Gap(25.h),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: Color.fromARGB(255, 96, 96, 96),
+                          ),
+                        ),
+
+                        AppText(
+                          title: "  or continue with  ",
+                          color: Color(0xFF3f3f3f),
+                        ),
+                        Expanded(
+                          child: Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: Color.fromARGB(255, 96, 96, 96),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Gap(24.h),
+                    AppText(
+                      title: "Email",
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    AppTextField(
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 12,
+                      ),
+                      height: 40,
+                      width: 358.w,
+
+                      controller: authController.emailController,
+                    ),
+                    Gap(16.h),
+                    AppText(
+                      title: "Password",
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    Obx(
+                      () => AppTextField(
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 12,
+                        ),
+                        height: 40.h,
+                        width: 358.w,
+                        surfixIcon: InkWell(
+                          onTap: () => authController.togglePassword(),
+                          child: authController.isPasswordHidden.value
+                              ? SvgPicture.asset(
+                                  "assets/images/eye_close.svg",
+                                  height: 21,
+                                  width: 21,
+                                )
+                              : SvgPicture.asset(
+                                  "assets/images/eye.svg",
+                                  height: 21,
+                                  width: 21,
+                                ), // password visible hai
+                        ),
+
+                        textHeight: 1.4,
+                        obscureText: authController.isPasswordHidden.value,
+                        maxLines: 1,
+
+                        controller: authController.passwordController,
+                      ),
+                    ),
+
+                    Gap(220.h),
+
+                    Obx(() {
+                      if (authController.isLoading.value) {
+                        return Center(
+                          child: SpinKitCircle(
+                            color: Colors.blue, // or your theme color
+                            size: 50.0,
+                          ),
+                        );
+                      } else {
+                        return AppButton(
+                          fontHeight: 1.4,
+
+                          onPressed: _login,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 16.sp,
+                          title: "Login",
+                        );
+                      }
+                    }),
+                    Gap(24.h),
+                    InkWell(
+                      onTap: () {
+                        authController.passwordController.text = "";
+                        authController.emailController.text = "";
+                    Get.offAllNamed(AppRoutes.signup);
+
+                      },
+                      child: SizedBox(
+                        height: 32.h,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: ReqAppText(
+                            title2: "Create your account",
+                            fontSize2: 12.sp,
+
+                            height1: 1,
+                            height2: 1,
+                            fontWeight1: FontWeight.w500,
+                            fontWeight2: FontWeight.w500,
+                            textAlign: TextAlign.center,
+                            color2: Color(0xFF1657E8),
+                            title: "First time here?  ",
+
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Gap(48.h),
+
+                    Obx(() {
+                      if (authController.successMessage.value.isNotEmpty) {
+                        Future.microtask(() {
+                          Get.offAndToNamed(AppRoutes.home);
+                        });
+                        authController.successMessage.value =
+                            ''; // reset karna zaruri hai
+                      }
+                      return const SizedBox.shrink();
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _login() {
+    authController.login();
+  }
+}
